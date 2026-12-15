@@ -103,6 +103,49 @@ describe('SQL syntax helpers', () => {
 })
 
 describe('universal SQL functions', () => {
+  test('substring executes in SQLite with and without a length', async () => {
+    await db.insert(schema.user).values({ name: 'abcdef' })
+    const rows = await db
+      .select({
+        limited: substring(schema.user.name, 2, 3),
+        remainder: substring(schema.user.name, 2),
+        empty: substring(schema.user.name, 2, 0),
+      })
+      .from(schema.user)
+    expect(rows).toEqual([{ limited: 'bcd', remainder: 'bcdef', empty: '' }])
+  })
+
+  test('substring uses compatible arguments and bindings in each dialect', () => {
+    const results = [
+      sqliteDb
+        .select({
+          limited: substring(sqliteUser.name, 1, 1000),
+          remainder: substring(sqliteUser.name, 2),
+        })
+        .from(sqliteUser)
+        .toSQL(),
+      mysqlDb
+        .select({
+          limited: substring(mysqlUser.name, 1, 1000),
+          remainder: substring(mysqlUser.name, 2),
+        })
+        .from(mysqlUser)
+        .toSQL(),
+      pgDb
+        .select({
+          limited: substring(pgUser.name, 1, 1000),
+          remainder: substring(pgUser.name, 2),
+        })
+        .from(pgUser)
+        .toSQL(),
+    ]
+    for (const result of results) {
+      expect(result.sql).toMatch(/substring\([^,]+, (?:\?|\$1), (?:\?|\$2)\)/)
+      expect(result.sql).toMatch(/substring\([^,]+, (?:\?|\$3)\)/)
+      expect(result.params).toEqual([1, 1000, 2])
+    }
+  })
+
   test('emits every common function family', () => {
     const query = db
       .select({

@@ -14,6 +14,6 @@ export function substring<
   length?: TPosition
 ): SQL<string | InferSQLNull<TInput | TPosition>> {
   return length !== undefined
-    ? sql`substring(${value} from ${start} for ${length})`
-    : sql`substring(${value} from ${start})`
+    ? sql`substring(${value}, ${start}, ${length})`
+    : sql`substring(${value}, ${start})`
 }
