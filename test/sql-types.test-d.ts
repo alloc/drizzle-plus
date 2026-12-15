@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import { sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import {
   abs,
   caseWhen,
@@ -106,9 +107,32 @@ describe('SQL helper type contracts', () => {
       SQLData<typeof universal.concatNullable>
     >().toEqualTypeOf<string>()
     expectTypeOf<SQLData<typeof universal.concat>>().toEqualTypeOf<string>()
-    expectTypeOf<SQLData<typeof universal.coalesce>>().toEqualTypeOf<
-      string | null
+    expectTypeOf<SQLData<typeof universal.coalesce>>().toEqualTypeOf<string>()
+  })
+
+  test('coalesce infers values and nullability across arguments', () => {
+    const table = sqliteTable('coalesce_types', {
+      nullable: text('nullable'),
+      required: text('required').notNull(),
+    })
+    const columns = coalesce(table.nullable, table.required)
+    const literal = coalesce(table.nullable, 'fallback')
+    const expression = coalesce(table.nullable, sql<string>`'fallback'`)
+    const nullable = coalesce(table.nullable, sql<number | null>`null`)
+    const allNull = coalesce(null, null)
+    const earlierRequired = coalesce(table.required, table.nullable)
+    const mixed = coalesce(sql<number | null>`null`, table.required, null)
+    const result: import('drizzle-orm').SQL<string> = columns
+    expectTypeOf(result).toMatchTypeOf<import('drizzle-orm').SQL<string>>()
+    expectTypeOf<SQLData<typeof columns>>().toEqualTypeOf<string>()
+    expectTypeOf<SQLData<typeof literal>>().toEqualTypeOf<string>()
+    expectTypeOf<SQLData<typeof expression>>().toEqualTypeOf<string>()
+    expectTypeOf<SQLData<typeof nullable>>().toEqualTypeOf<
+      string | number | null
     >()
+    expectTypeOf<SQLData<typeof allNull>>().toEqualTypeOf<null>()
+    expectTypeOf<SQLData<typeof earlierRequired>>().toEqualTypeOf<string>()
+    expectTypeOf<SQLData<typeof mixed>>().toEqualTypeOf<string | number>()
   })
 
   test('value, case, and timestamp helpers preserve result types', () => {
