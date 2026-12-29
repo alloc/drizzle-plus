@@ -43,7 +43,7 @@ flowchart LR
   A["$values(rows)"] --> B["ValuesList.as(alias)"]
   B --> C["Subquery + columnList"]
   C --> D["Drizzle subquery renderer"]
-  D --> E["FROM (VALUES ...) \"alias\" (\"columns\")"]
+  D --> E["FROM (VALUES ...) #quot;alias#quot; (#quot;columns#quot;)"]
   F["$withValues(...)"] --> G["drizzle-plus buildWithCTE"]
   G --> H["CTE column-list syntax"]
 ```
