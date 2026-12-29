@@ -187,12 +187,7 @@ export function getDefinedColumns<TColumn extends Column>(
 }
 
 export function pushStringChunk(chunks: SQLChunk[], sql: string) {
-  const lastChunk = chunks.at(-1)
-  if (lastChunk instanceof StringChunk) {
-    lastChunk.value.push(sql)
-  } else {
-    chunks.push(new StringChunk(sql))
-  }
+  chunks.push(new StringChunk(sql))
 }
 
 // Adapted from https://github.com/drizzle-team/drizzle-orm/blob/109ccd34b549030e10dd9cd27e41641d0878a856/drizzle-orm/src/utils.ts#L74
