@@ -1,5 +1,17 @@
-import { getColumns, noopDecoder, sql, SQL } from 'drizzle-orm'
-import { getDecoder, getSelectedFields, getSQL } from 'drizzle-plus/utils'
+import {
+  getColumns,
+  noopDecoder,
+  sql,
+  SQL,
+  StringChunk,
+  type SQLChunk,
+} from 'drizzle-orm'
+import {
+  getDecoder,
+  getSelectedFields,
+  getSQL,
+  pushStringChunk,
+} from 'drizzle-plus/utils'
 import { db } from './config/client'
 import * as schema from './config/schema'
 
@@ -57,5 +69,20 @@ describe('getDecoder', () => {
     }
     const expr = sql<number>`random()`.mapWith(customDecoder)
     expect(getDecoder(expr)).toBe(customDecoder)
+  })
+})
+
+describe('pushStringChunk', () => {
+  test('appends a chunk without changing the previous one', () => {
+    const previous = new StringChunk('(')
+    const chunks: SQLChunk[] = [previous]
+
+    pushStringChunk(chunks, 'values')
+
+    expect(previous).toStrictEqual(new StringChunk('('))
+    expect(chunks).toStrictEqual([
+      new StringChunk('('),
+      new StringChunk('values'),
+    ])
   })
 })
